@@ -54,7 +54,7 @@
             padding: 45px 20px 20px 20px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
         h1 {
             font-size: 20px;
@@ -103,7 +103,6 @@
             background-color: #334155;
             font-size: 14px;
         }
-        /* Khung Oẳn Tù Tì gọn gàng ngay trong bảng điều khiển */
         #rps-box {
             background-color: #1e293b;
             border: 2px solid #38bdf8;
@@ -163,11 +162,6 @@
             background-color: #475569;
             cursor: not-allowed;
         }
-        .hint-box {
-            font-size: 12px;
-            color: #94a3b8;
-            line-height: 1.45;
-        }
         #log-box {
             flex: 1;
             background-color: #1e293b;
@@ -214,7 +208,6 @@
             <div class="turn-indicator" id="turn-text">Chọn Oẳn Tù Tì bên dưới để bắt đầu</div>
         </div>
 
-        <!-- KHUNG OẲN TÙ TÌ -->
         <div id="rps-box">
             <div style="font-weight: bold; color: #38bdf8; font-size: 14px;">OẲN TÙ TÌ GIÀNH LƯỢT ĐI ĐẦU</div>
             <div class="rps-buttons">
@@ -225,50 +218,40 @@
             <div id="rps-result" style="font-size: 13px; font-weight: bold; color: #facc15; min-height: 20px;"></div>
         </div>
 
-        <!-- KHUNG NHẬP PHƯƠNG TRÌNH -->
         <div class="input-group hidden" id="battle-controls">
             <label for="eq-input" style="font-size: 14px; font-weight: bold;">Nhập phương trình tấn công:</label>
-            <input type="text" id="eq-input" placeholder="VD: y = 2x + 5 hoặc x^2 + y^2 = 400">
+            <input type="text" id="eq-input" placeholder="Nhập phương trình bất kỳ...">
             <button type="button" id="fire-btn">KHAI HỎA (VẼ ĐỒ THỊ)</button>
         </div>
 
-        <!-- NÚT CHƠI LẠI KHI KẾT THÚC -->
         <button type="button" id="restart-btn" class="hidden" style="background-color: #38bdf8; color: #0f172a;">CHƠI VÁN MỚI</button>
-
-        <div class="hint-box">
-            <strong>Gợi ý nhập hàm:</strong><br>
-            • Đường thẳng: <code>y = 2x - 10</code> hoặc <code>2x + 3y = 15</code><br>
-            • Parabol / Bậc 3: <code>y = 0.5x^2 - 20</code>, <code>y = x^3</code><br>
-            • Lượng giác / Căn: <code>y = 20*sin(x/5)</code>, <code>y = sqrt(x+30)</code><br>
-            • Đường tròn / Elip: <code>(x-10)^2 + (y+5)^2 = 100</code>
-        </div>
 
         <div style="font-size: 13px; font-weight: bold; color: #cbd5e1;">Lịch sử lượt bắn:</div>
         <div id="log-box"></div>
     </div>
 
     <script>
-        const AXIS_MIN = -50;
-        const AXIS_MAX = 50;
-        const HIT_TOLERANCE = 0.45;
+        var AXIS_MIN = -50;
+        var AXIS_MAX = 50;
+        var HIT_TOLERANCE = 0.45;
 
-        const canvas = document.getElementById('oxyCanvas');
-        const ctx = canvas.getContext('2d');
-        let canvasSize = 600;
+        var canvas = document.getElementById('oxyCanvas');
+        var ctx = canvas.getContext('2d');
+        var canvasSize = 600;
 
-        let playerPos = { x: 0, y: 0 };
-        let botPos = { x: 0, y: 0 };
-        let currentTurn = null;
-        let timerInterval = null;
-        let timeLeft = 0;
-        let activeEquation = null;
-        let isGameOver = false;
-        let botTurnCount = 0;
+        var playerPos = { x: 0, y: 0 };
+        var botPos = { x: 0, y: 0 };
+        var currentTurn = null;
+        var timerInterval = null;
+        var timeLeft = 0;
+        var activeEquation = null;
+        var isGameOver = false;
+        var botTurnCount = 0;
 
         function resizeCanvas() {
-            const availW = window.innerWidth - 420;
-            const availH = window.innerHeight - 30;
-            canvasSize = Math.max(320, Math.min(availW, availH));
+            var availW = window.innerWidth - 420;
+            var availH = window.innerHeight - 30;
+            canvasSize = Math.max(300, Math.min(availW, availH));
             canvas.width = canvasSize;
             canvas.height = canvasSize;
             drawBoard();
@@ -286,7 +269,7 @@
             ctx.clearRect(0, 0, canvasSize, canvasSize);
 
             ctx.lineWidth = 1;
-            for (let i = AXIS_MIN; i <= AXIS_MAX; i += 5) {
+            for (var i = AXIS_MIN; i <= AXIS_MAX; i += 5) {
                 ctx.strokeStyle = (i % 10 === 0) ? '#cbd5e1' : '#f1f5f9';
                 ctx.beginPath();
                 ctx.moveTo(toPixelX(i), 0);
@@ -299,8 +282,8 @@
                 ctx.stroke();
             }
 
-            const originX = toPixelX(0);
-            const originY = toPixelY(0);
+            var originX = toPixelX(0);
+            var originY = toPixelY(0);
             ctx.strokeStyle = '#0f172a';
             ctx.lineWidth = 2;
 
@@ -318,12 +301,12 @@
             ctx.font = '11px Arial';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            for (let i = AXIS_MIN; i <= AXIS_MAX; i += 10) {
-                if (i === 0) continue;
-                ctx.fillText(i, toPixelX(i), originY + 4);
+            for (var j = AXIS_MIN; j <= AXIS_MAX; j += 10) {
+                if (j === 0) continue;
+                ctx.fillText(j, toPixelX(j), originY + 4);
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(i, originX - 5, toPixelY(i));
+                ctx.fillText(j, originX - 5, toPixelY(j));
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'top';
             }
@@ -343,8 +326,8 @@
         }
 
         function drawPoint(x, y, color, label) {
-            const px = toPixelX(x);
-            const py = toPixelY(y);
+            var px = toPixelX(x);
+            var py = toPixelY(y);
 
             ctx.beginPath();
             ctx.arc(px, py, 9, 0, Math.PI * 2);
@@ -366,33 +349,45 @@
         }
 
         function compileMathExpression(rawEq) {
-            let eq = rawEq.trim().toLowerCase();
+            var eq = rawEq.trim().toLowerCase();
             if (!eq) throw new Error("Vui lòng nhập phương trình!");
 
-            eq = eq.replace(/\^/g, '**');
-            eq = eq.replace(/(\d)([xy\(])/g, '$1*$2');
-            eq = eq.replace(/\)([xy\d\(])/g, ')*$1');
+            eq = eq.split('^').join('**');
+            eq = eq.replace(/(\d)([xy(])/g, '$1*$2');
+            eq = eq.replace(/([)])([xy\d(])/g, '$1*$2');
 
-            const mathFuncs = ['sin', 'cos', 'tan', 'sqrt', 'abs', 'log', 'exp', 'pow'];
-            for (let i = 0; i < mathFuncs.length; i++) {
-                const fn = mathFuncs[i];
-                const regex = new RegExp('\\b' + fn + '\\(', 'g');
-                eq = eq.replace(regex, 'Math.' + fn + '(');
+            eq = eq.replace(/loga\(([^,]+),([^)]+)\)/g, '(Math.log($2)/Math.log($1))');
+            eq = eq.replace(/\[([^\]]+)\]/g, 'Math.floor($1)');
+
+            var funcs = ['sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan', 'sin', 'cos', 'tan', 'sqrt', 'abs', 'log10', 'log', 'exp', 'pow', 'floor', 'ceil', 'sign', 'max', 'min'];
+            for (var i = 0; i < funcs.length; i++) {
+                var fn = funcs[i];
+                var parts = eq.split(fn + '(');
+                if (parts.length > 1) {
+                    var rebuilt = parts[0];
+                    for (var k = 1; k < parts.length; k++) {
+                        var prevChar = rebuilt.charAt(rebuilt.length - 1);
+                        var isLetter = (prevChar >= 'a' && prevChar <= 'z') || prevChar === '.';
+                        rebuilt += (isLetter ? '' : 'Math.') + fn + '(' + parts[k];
+                    }
+                    eq = rebuilt;
+                }
             }
+            eq = eq.split('ln(').join('Math.log(');
             eq = eq.replace(/\bpi\b/g, 'Math.PI');
             eq = eq.replace(/\be\b/g, 'Math.E');
 
-            let exprString = "";
+            var exprString = "";
             if (eq.indexOf('=') !== -1) {
-                const parts = eq.split('=');
-                if (parts.length !== 2) throw new Error("Phương trình chỉ được có 1 dấu '='.");
-                exprString = '(' + parts[0] + ') - (' + parts[1] + ')';
+                var eqParts = eq.split('=');
+                if (eqParts.length !== 2) throw new Error("Phương trình chỉ được có 1 dấu '='.");
+                exprString = '(' + eqParts[0] + ') - (' + eqParts[1] + ')';
             } else {
                 exprString = 'y - (' + eq + ')';
             }
 
-            const evalFn = new Function('x', 'y', 'return ' + exprString + ';');
-            const testVal = evalFn(1, 1);
+            var evalFn = new Function('x', 'y', 'return ' + exprString + ';');
+            var testVal = evalFn(1, 1);
             if (typeof testVal !== 'number') throw new Error("Biểu thức không hợp lệ!");
             return evalFn;
         }
@@ -402,18 +397,18 @@
             ctx.lineWidth = isHit ? 3.5 : 2.2;
             ctx.beginPath();
 
-            const step = 0.5;
-            const cols = Math.floor((AXIS_MAX - AXIS_MIN) / step);
-            const rows = cols;
+            var step = 0.5;
+            var cols = Math.floor((AXIS_MAX - AXIS_MIN) / step);
+            var rows = cols;
 
-            const grid = [];
-            for (let i = 0; i <= cols; i++) {
+            var grid = [];
+            for (var i = 0; i <= cols; i++) {
                 grid[i] = [];
-                const x = AXIS_MIN + i * step;
-                for (let j = 0; j <= rows; j++) {
-                    const y = AXIS_MIN + j * step;
+                var x = AXIS_MIN + i * step;
+                for (var j = 0; j <= rows; j++) {
+                    var y = AXIS_MIN + j * step;
                     try {
-                        const val = evalFn(x, y);
+                        var val = evalFn(x, y);
                         grid[i][j] = (typeof val === 'number' && isFinite(val)) ? val : NaN;
                     } catch (e) {
                         grid[i][j] = NaN;
@@ -421,35 +416,35 @@
                 }
             }
 
-            for (let i = 0; i < cols; i++) {
-                for (let j = 0; j < rows; j++) {
-                    const v00 = grid[i][j];
-                    const v10 = grid[i + 1][j];
-                    const v01 = grid[i][j + 1];
-                    const v11 = grid[i + 1][j + 1];
+            for (var i = 0; i < cols; i++) {
+                for (var j = 0; j < rows; j++) {
+                    var v00 = grid[i][j];
+                    var v10 = grid[i + 1][j];
+                    var v01 = grid[i][j + 1];
+                    var v11 = grid[i + 1][j + 1];
 
                     if (isNaN(v00) || isNaN(v10) || isNaN(v01) || isNaN(v11)) continue;
                     if (Math.abs(v00 - v10) > 60 || Math.abs(v00 - v01) > 60) continue;
 
-                    const x0 = AXIS_MIN + i * step;
-                    const y0 = AXIS_MIN + j * step;
-                    const points = [];
+                    var x0 = AXIS_MIN + i * step;
+                    var y0 = AXIS_MIN + j * step;
+                    var points = [];
 
                     if (v00 * v10 <= 0 && v00 !== v10) {
-                        const t = Math.abs(v00) / (Math.abs(v00) + Math.abs(v10));
-                        points.push({ x: x0 + t * step, y: y0 });
+                        var t1 = Math.abs(v00) / (Math.abs(v00) + Math.abs(v10));
+                        points.push({ x: x0 + t1 * step, y: y0 });
                     }
                     if (v10 * v11 <= 0 && v10 !== v11) {
-                        const t = Math.abs(v10) / (Math.abs(v10) + Math.abs(v11));
-                        points.push({ x: x0 + step, y: y0 + t * step });
+                        var t2 = Math.abs(v10) / (Math.abs(v10) + Math.abs(v11));
+                        points.push({ x: x0 + step, y: y0 + t2 * step });
                     }
                     if (v01 * v11 <= 0 && v01 !== v11) {
-                        const t = Math.abs(v01) / (Math.abs(v01) + Math.abs(v11));
-                        points.push({ x: x0 + t * step, y: y0 + step });
+                        var t3 = Math.abs(v01) / (Math.abs(v01) + Math.abs(v11));
+                        points.push({ x: x0 + t3 * step, y: y0 + step });
                     }
                     if (v00 * v01 <= 0 && v00 !== v01) {
-                        const t = Math.abs(v00) / (Math.abs(v00) + Math.abs(v01));
-                        points.push({ x: x0, y: y0 + t * step });
+                        var t4 = Math.abs(v00) / (Math.abs(v00) + Math.abs(v01));
+                        points.push({ x: x0, y: y0 + t4 * step });
                     }
 
                     if (points.length >= 2) {
@@ -463,14 +458,15 @@
 
         function checkHit(evalFn, target) {
             try {
-                const centerVal = Math.abs(evalFn(target.x, target.y));
+                var centerVal = Math.abs(evalFn(target.x, target.y));
                 if (centerVal < 0.05) return true;
 
-                const offsets = [-HIT_TOLERANCE, 0, HIT_TOLERANCE];
-                let hasPos = false, hasNeg = false;
-                for (let dx of offsets) {
-                    for (let dy of offsets) {
-                        const val = evalFn(target.x + dx, target.y + dy);
+                var offsets = [-HIT_TOLERANCE, 0, HIT_TOLERANCE];
+                var hasPos = false;
+                var hasNeg = false;
+                for (var ix = 0; ix < offsets.length; ix++) {
+                    for (var iy = 0; iy < offsets.length; iy++) {
+                        var val = evalFn(target.x + offsets[ix], target.y + offsets[iy]);
                         if (typeof val === 'number' && isFinite(val)) {
                             if (val >= 0) hasPos = true;
                             if (val <= 0) hasNeg = true;
@@ -484,17 +480,17 @@
         }
 
         function playRPS(playerChoice) {
-            const choices = ['keo', 'bua', 'bao'];
-            const names = { keo: 'Kéo ✌️', bua: 'Búa ✊', bao: 'Bao 🖐️' };
-            const botChoice = choices[Math.floor(Math.random() * 3)];
-            const resultEl = document.getElementById('rps-result');
+            var choices = ['keo', 'bua', 'bao'];
+            var names = { keo: 'Kéo ✌️', bua: 'Búa ✊', bao: 'Bao 🖐️' };
+            var botChoice = choices[Math.floor(Math.random() * 3)];
+            var resultEl = document.getElementById('rps-result');
 
             if (playerChoice === botChoice) {
                 resultEl.textContent = 'Cùng ra ' + names[playerChoice] + '! Hòa nhau, chọn lại!';
                 return;
             }
 
-            const playerWins =
+            var playerWins =
                 (playerChoice === 'keo' && botChoice === 'bao') ||
                 (playerChoice === 'bua' && botChoice === 'keo') ||
                 (playerChoice === 'bao' && botChoice === 'bua');
@@ -538,9 +534,9 @@
             currentTurn = turn;
             drawBoard();
 
-            const eqInput = document.getElementById('eq-input');
-            const fireBtn = document.getElementById('fire-btn');
-            const turnText = document.getElementById('turn-text');
+            var eqInput = document.getElementById('eq-input');
+            var fireBtn = document.getElementById('fire-btn');
+            var turnText = document.getElementById('turn-text');
 
             if (turn === 'player') {
                 timeLeft = 300;
@@ -576,18 +572,18 @@
         }
 
         function updateTimerDisplay() {
-            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            var mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            var secs = (timeLeft % 60).toString().padStart(2, '0');
             document.getElementById('timer-display').textContent = mins + ':' + secs;
         }
 
         function playerFire() {
             if (currentTurn !== 'player' || isGameOver) return;
-            const rawEq = document.getElementById('eq-input').value;
+            var rawEq = document.getElementById('eq-input').value;
 
             try {
-                const evalFn = compileMathExpression(rawEq);
-                const isHit = checkHit(evalFn, botPos);
+                var evalFn = compileMathExpression(rawEq);
+                var isHit = checkHit(evalFn, botPos);
 
                 activeEquation = {
                     evalFn: evalFn,
@@ -609,52 +605,82 @@
                     }, 1500);
                 }
             } catch (err) {
-                alert("Lỗi cú pháp phương trình! Hãy kiểm tra lại (VD: y = 2x + 5).");
+                alert("Lỗi cú pháp phương trình! Hãy kiểm tra lại.");
             }
         }
 
         function botThinkAndFire() {
             botTurnCount++;
-            const thinkTime = Math.floor(Math.random() * 3000) + 2000;
+            var thinkTime = Math.floor(Math.random() * 3000) + 2000;
 
             setTimeout(function() {
                 if (currentTurn !== 'bot' || isGameOver) return;
 
-                const tx = playerPos.x;
-                const ty = playerPos.y;
+                var tx = playerPos.x;
+                var ty = playerPos.y;
 
-                const accuracyChance = Math.min(0.35 + (botTurnCount - 1) * 0.3, 0.92);
-                const willHit = Math.random() < accuracyChance;
+                var accuracyChance = Math.min(0.4 + (botTurnCount - 1) * 0.28, 0.95);
+                var willHit = Math.random() < accuracyChance;
 
-                const errorOffset = willHit ? 0 : (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 5) + 2);
-                const aimY = ty + errorOffset;
+                var errorOffset = willHit ? 0 : (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 2);
+                var aimY = ty + errorOffset;
 
-                const strategy = Math.floor(Math.random() * 5);
-                let botEq = "";
-
-                if (strategy === 0) {
-                    const a = [0.5, -0.5, 1, -1, 2, -2, 1.5, -1.5][Math.floor(Math.random() * 8)];
-                    const b = Number((aimY - a * tx).toFixed(2));
-                    botEq = 'y = ' + a + 'x ' + (b >= 0 ? '+ ' + b : '- ' + Math.abs(b));
-                } else if (strategy === 1) {
-                    const a = [0.05, -0.05, 0.1, -0.1, 0.02, -0.02][Math.floor(Math.random() * 6)];
-                    const c = Number((aimY - a * tx * tx).toFixed(2));
-                    botEq = 'y = ' + a + 'x^2 ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
-                } else if (strategy === 2) {
-                    const h = tx - 6;
-                    const k = aimY - 8;
-                    botEq = '(x - (' + h + '))^2 + (y - (' + k + '))^2 = 100';
-                } else if (strategy === 3) {
-                    const c = Number((aimY - 10 * Math.sin(tx / 5)).toFixed(2));
-                    botEq = 'y = 10*sin(x/5) ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
-                } else {
-                    const a = [1, -1, 0.5, -0.5][Math.floor(Math.random() * 4)];
-                    const c = Number((aimY - a * Math.abs(tx)).toFixed(2));
-                    botEq = 'y = ' + a + '*abs(x) ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
+                var pool = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+                var validPool = [];
+                for (var p = 0; p < pool.length; p++) {
+                    var code = pool[p];
+                    if (code === 2 && (tx + 25) <= 1) continue;
+                    if (code === 4 && (tx + 30) < 0) continue;
+                    validPool.push(code);
                 }
 
-                const evalFn = compileMathExpression(botEq);
-                const isHit = checkHit(evalFn, playerPos);
+                var strategy = validPool[Math.floor(Math.random() * validPool.length)];
+                var botEq = "";
+
+                if (strategy === 0) {
+                    var k0 = [0.05, -0.05, 0.08, -0.08][Math.floor(Math.random() * 4)];
+                    var a0 = [4, -4, 6, -6][Math.floor(Math.random() * 4)];
+                    var c0 = Number((aimY - a0).toFixed(2));
+                    botEq = 'y = ' + a0 + '*exp(' + k0 + '*(x - (' + tx + '))) ' + (c0 >= 0 ? '+ ' + c0 : '- ' + Math.abs(c0));
+                } else if (strategy === 1) {
+                    var base1 = Math.random() > 0.5 ? 2 : 0.5;
+                    var a1 = [3, -3, 5, -5][Math.floor(Math.random() * 4)];
+                    var c1 = Number((aimY - a1).toFixed(2));
+                    botEq = 'y = ' + a1 + '*' + base1 + '^(0.1*(x - (' + tx + '))) ' + (c1 >= 0 ? '+ ' + c1 : '- ' + Math.abs(c1));
+                } else if (strategy === 2) {
+                    var u2 = tx + 25;
+                    var a2 = [6, -6, 8, -8, 10][Math.floor(Math.random() * 5)];
+                    var c2 = Number((aimY - a2 * Math.log(u2)).toFixed(2));
+                    botEq = 'y = ' + a2 + '*ln(x + 25) ' + (c2 >= 0 ? '+ ' + c2 : '- ' + Math.abs(c2));
+                } else if (strategy === 3) {
+                    var stepVal3 = Math.floor(tx / 5);
+                    var c3 = Number((aimY - stepVal3).toFixed(2));
+                    botEq = 'y = floor(x/5) ' + (c3 >= 0 ? '+ ' + c3 : '- ' + Math.abs(c3));
+                } else if (strategy === 4) {
+                    var b4 = [0.5, -0.5, 1, -1][Math.floor(Math.random() * 4)];
+                    var a4 = [4, -4, 5, -5][Math.floor(Math.random() * 4)];
+                    var rootVal4 = Math.sqrt(Math.max(0, tx + 30));
+                    var c4 = Number((aimY - a4 * rootVal4 - b4 * tx).toFixed(2));
+                    botEq = 'y = ' + a4 + '*sqrt(x + 30) ' + (b4 >= 0 ? '+ ' + b4 + '*x ' : '- ' + Math.abs(b4) + '*x ') + (c4 >= 0 ? '+ ' + c4 : '- ' + Math.abs(c4));
+                } else if (strategy === 5) {
+                    var a5 = [1.5, -1.5, 2, -2][Math.floor(Math.random() * 4)];
+                    var b5 = [0.5, -0.5, 0][Math.floor(Math.random() * 3)];
+                    var c5 = Number((aimY - b5 * tx).toFixed(2));
+                    botEq = 'y = ' + a5 + '*abs(x - (' + tx + ')) ' + (b5 >= 0 ? '+ ' + b5 + '*x ' : '- ' + Math.abs(b5) + '*x ') + (c5 >= 0 ? '+ ' + c5 : '- ' + Math.abs(c5));
+                } else if (strategy === 6) {
+                    var c6 = Number((aimY - (12 * Math.sin(tx / 6) + 6 * Math.cos(tx / 4))).toFixed(2));
+                    botEq = 'y = 12*sin(x/6) + 6*cos(x/4) ' + (c6 >= 0 ? '+ ' + c6 : '- ' + Math.abs(c6));
+                } else if (strategy === 7) {
+                    var k7 = [1, -1, 1.5, -1.5][Math.floor(Math.random() * 4)];
+                    botEq = 'y = 0.01*(x - (' + tx + '))^3 + ' + k7 + '*(x - (' + tx + ')) ' + (aimY >= 0 ? '+ ' + aimY : '- ' + Math.abs(aimY));
+                } else {
+                    var h8 = tx - 6;
+                    var k8 = aimY - 8;
+                    botEq = '(x - (' + h8 + '))^2 + (y - (' + k8 + '))^2 = 100';
+                }
+
+                var evalFn = compileMathExpression(botEq);
+                var isHit = checkHit(evalFn, playerPos);
 
                 activeEquation = {
                     evalFn: evalFn,
@@ -676,8 +702,8 @@
         }
 
         function addLog(msg, color) {
-            const logBox = document.getElementById('log-box');
-            const div = document.createElement('div');
+            var logBox = document.getElementById('log-box');
+            var div = document.createElement('div');
             div.className = 'log-item';
             div.style.color = color;
             div.textContent = msg;
@@ -690,13 +716,12 @@
             document.getElementById('eq-input').disabled = true;
             document.getElementById('fire-btn').disabled = true;
 
-            const turnText = document.getElementById('turn-text');
+            var turnText = document.getElementById('turn-text');
             turnText.textContent = playerWon ? "CHIẾN THẮNG! BẠN ĐÃ HẠ GỤC BOT!" : "THẤT BẠI! BOT ĐÃ BẮN TRÚNG BẠN!";
             turnText.style.backgroundColor = playerWon ? "#15803d" : "#b91c1c";
             document.getElementById('restart-btn').classList.remove('hidden');
         }
 
-        // Gắn sự kiện click trực tiếp bằng JS
         document.getElementById('btn-keo').addEventListener('click', function() { playRPS('keo'); });
         document.getElementById('btn-bua').addEventListener('click', function() { playRPS('bua'); });
         document.getElementById('btn-bao').addEventListener('click', function() { playRPS('bao'); });
