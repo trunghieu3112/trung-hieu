@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đại Chiến Tọa Độ Oxy - Trung Hieu</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+        }
+        #author-signature {
+            position: fixed;
+            top: 8px;
+            right: 20px;
+            font-family: 'Brush Script MT', 'Segoe Script', cursive;
+            font-size: 26px;
+            font-style: italic;
+            font-weight: bold;
+            color: #38bdf8;
+            text-shadow: 0 2px 10px rgba(56, 189, 248, 0.5);
+            z-index: 200;
+            pointer-events: none;
+        }
+        #board-container {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1e293b;
+            padding: 15px;
+        }
+        canvas {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: block;
+        }
+        #sidebar {
+            width: 390px;
+            height: 100vh;
+            background-color: #0f172a;
+            border-left: 2px solid #334155;
+            padding: 45px 20px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        h1 {
+            font-size: 20px;
+            color: #38bdf8;
+            text-align: center;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+        }
+        .status-card {
+            background-color: #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+        .team-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .badge-player {
+            background-color: #2563eb;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .badge-bot {
+            background-color: #dc2626;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .timer-box {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            color: #facc15;
+            margin: 4px 0;
+        }
+        .turn-indicator {
+            text-align: center;
+            font-weight: bold;
+            padding: 6px;
+            border-radius: 5px;
+            background-color: #334155;
+            font-size: 14px;
+        }
+        /* Khung Oẳn Tù Tì gọn gàng ngay trong bảng điều khiển */
+        #rps-box {
+            background-color: #1e293b;
+            border: 2px solid #38bdf8;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .rps-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+        .rps-btn {
+            font-size: 26px;
+            padding: 8px 18px;
+            background-color: #334155;
+            color: white;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .rps-btn:hover {
+            border-color: #38bdf8;
+            background-color: #475569;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 2px solid #38bdf8;
+            background-color: #1e293b;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+        }
+        input[type="text"]:disabled {
+            border-color: #475569;
+            opacity: 0.5;
+        }
+        #fire-btn, #restart-btn {
+            padding: 11px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background-color: #10b981;
+            color: white;
+        }
+        #fire-btn:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+        .hint-box {
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.45;
+        }
+        #log-box {
+            flex: 1;
+            background-color: #1e293b;
+            border-radius: 8px;
+            padding: 10px;
+            overflow-y: auto;
+            font-size: 13px;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .log-item {
+            padding: 6px;
+            border-radius: 4px;
+            background-color: #0f172a;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="author-signature">~ Trung Hieu ~</div>
+
+    <div id="board-container">
+        <canvas id="oxyCanvas" width="600" height="600"></canvas>
+    </div>
+
+    <div id="sidebar">
+        <h1>ĐẠI CHIẾN TỌA ĐỘ OXY</h1>
+        
+        <div class="status-card">
+            <div class="team-info">
+                <span class="badge-player">BẠN (Xanh)</span>
+                <span id="player-coords" style="font-weight: bold; color: #60a5fa;">(?, ?)</span>
+            </div>
+            <div class="team-info">
+                <span class="badge-bot">BOT AI (Đỏ)</span>
+                <span id="bot-coords" style="font-weight: bold; color: #f87171;">(?, ?)</span>
+            </div>
+            <div class="timer-box" id="timer-display">05:00</div>
+            <div class="turn-indicator" id="turn-text">Chọn Oẳn Tù Tì bên dưới để bắt đầu</div>
+        </div>
+
+        <!-- KHUNG OẲN TÙ TÌ -->
+        <div id="rps-box">
+            <div style="font-weight: bold; color: #38bdf8; font-size: 14px;">OẲN TÙ TÌ GIÀNH LƯỢT ĐI ĐẦU</div>
+            <div class="rps-buttons">
+                <button type="button" class="rps-btn" id="btn-keo">✌️</button>
+                <button type="button" class="rps-btn" id="btn-bua">✊</button>
+                <button type="button" class="rps-btn" id="btn-bao">🖐️</button>
+            </div>
+            <div id="rps-result" style="font-size: 13px; font-weight: bold; color: #facc15; min-height: 20px;"></div>
+        </div>
+
+        <!-- KHUNG NHẬP PHƯƠNG TRÌNH -->
+        <div class="input-group hidden" id="battle-controls">
+            <label for="eq-input" style="font-size: 14px; font-weight: bold;">Nhập phương trình tấn công:</label>
+            <input type="text" id="eq-input" placeholder="VD: y = 2x + 5 hoặc x^2 + y^2 = 400">
+            <button type="button" id="fire-btn">KHAI HỎA (VẼ ĐỒ THỊ)</button>
+        </div>
+
+        <!-- NÚT CHƠI LẠI KHI KẾT THÚC -->
+        <button type="button" id="restart-btn" class="hidden" style="background-color: #38bdf8; color: #0f172a;">CHƠI VÁN MỚI</button>
+
+        <div class="hint-box">
+            <strong>Gợi ý nhập hàm:</strong><br>
+            • Đường thẳng: <code>y = 2x - 10</code> hoặc <code>2x + 3y = 15</code><br>
+            • Parabol / Bậc 3: <code>y = 0.5x^2 - 20</code>, <code>y = x^3</code><br>
+            • Lượng giác / Căn: <code>y = 20*sin(x/5)</code>, <code>y = sqrt(x+30)</code><br>
+            • Đường tròn / Elip: <code>(x-10)^2 + (y+5)^2 = 100</code>
+        </div>
+
+        <div style="font-size: 13px; font-weight: bold; color: #cbd5e1;">Lịch sử lượt bắn:</div>
+        <div id="log-box"></div>
+    </div>
+
+    <script>
+        const AXIS_MIN = -50;
+        const AXIS_MAX = 50;
+        const HIT_TOLERANCE = 0.45;
+
+        const canvas = document.getElementById('oxyCanvas');
+        const ctx = canvas.getContext('2d');
+        let canvasSize = 600;
+
+        let playerPos = { x: 0, y: 0 };
+        let botPos = { x: 0, y: 0 };
+        let currentTurn = null;
+        let timerInterval = null;
+        let timeLeft = 0;
+        let activeEquation = null;
+        let isGameOver = false;
+        let botTurnCount = 0;
+
+        function resizeCanvas() {
+            const availW = window.innerWidth - 420;
+            const availH = window.innerHeight - 30;
+            canvasSize = Math.max(320, Math.min(availW, availH));
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            drawBoard();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function toPixelX(x) {
+            return ((x - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * canvasSize;
+        }
+        function toPixelY(y) {
+            return canvasSize - ((y - AXIS_MIN) / (AXIS_MAX - AXIS_MIN)) * canvasSize;
+        }
+
+        function drawBoard() {
+            ctx.clearRect(0, 0, canvasSize, canvasSize);
+
+            ctx.lineWidth = 1;
+            for (let i = AXIS_MIN; i <= AXIS_MAX; i += 5) {
+                ctx.strokeStyle = (i % 10 === 0) ? '#cbd5e1' : '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(toPixelX(i), 0);
+                ctx.lineTo(toPixelX(i), canvasSize);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, toPixelY(i));
+                ctx.lineTo(canvasSize, toPixelY(i));
+                ctx.stroke();
+            }
+
+            const originX = toPixelX(0);
+            const originY = toPixelY(0);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(canvasSize, originY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, canvasSize);
+            ctx.stroke();
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            for (let i = AXIS_MIN; i <= AXIS_MAX; i += 10) {
+                if (i === 0) continue;
+                ctx.fillText(i, toPixelX(i), originY + 4);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(i, originX - 5, toPixelY(i));
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+            }
+            ctx.fillText('O', originX - 8, originY + 4);
+            ctx.font = 'bold 13px Arial';
+            ctx.fillText('x', canvasSize - 12, originY - 18);
+            ctx.fillText('y', originX + 12, 8);
+
+            if (activeEquation) {
+                plotEquation(activeEquation.evalFn, activeEquation.color, activeEquation.isHit);
+            }
+
+            if (currentTurn !== null || isGameOver) {
+                drawPoint(playerPos.x, playerPos.y, '#2563eb', 'BẠN (' + playerPos.x + ', ' + playerPos.y + ')');
+                drawPoint(botPos.x, botPos.y, '#dc2626', 'BOT (' + botPos.x + ', ' + botPos.y + ')');
+            }
+        }
+
+        function drawPoint(x, y, color, label) {
+            const px = toPixelX(x);
+            const py = toPixelY(y);
+
+            ctx.beginPath();
+            ctx.arc(px, py, 9, 0, Math.PI * 2);
+            ctx.fillStyle = color + '33';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 12px Segoe UI';
+            ctx.textAlign = 'left';
+            ctx.fillText(label, px + 8, py - 10);
+        }
+
+        function compileMathExpression(rawEq) {
+            let eq = rawEq.trim().toLowerCase();
+            if (!eq) throw new Error("Vui lòng nhập phương trình!");
+
+            eq = eq.replace(/\^/g, '**');
+            eq = eq.replace(/(\d)([xy\(])/g, '$1*$2');
+            eq = eq.replace(/\)([xy\d\(])/g, ')*$1');
+
+            const mathFuncs = ['sin', 'cos', 'tan', 'sqrt', 'abs', 'log', 'exp', 'pow'];
+            for (let i = 0; i < mathFuncs.length; i++) {
+                const fn = mathFuncs[i];
+                const regex = new RegExp('\\b' + fn + '\\(', 'g');
+                eq = eq.replace(regex, 'Math.' + fn + '(');
+            }
+            eq = eq.replace(/\bpi\b/g, 'Math.PI');
+            eq = eq.replace(/\be\b/g, 'Math.E');
+
+            let exprString = "";
+            if (eq.indexOf('=') !== -1) {
+                const parts = eq.split('=');
+                if (parts.length !== 2) throw new Error("Phương trình chỉ được có 1 dấu '='.");
+                exprString = '(' + parts[0] + ') - (' + parts[1] + ')';
+            } else {
+                exprString = 'y - (' + eq + ')';
+            }
+
+            const evalFn = new Function('x', 'y', 'return ' + exprString + ';');
+            const testVal = evalFn(1, 1);
+            if (typeof testVal !== 'number') throw new Error("Biểu thức không hợp lệ!");
+            return evalFn;
+        }
+
+        function plotEquation(evalFn, color, isHit) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = isHit ? 3.5 : 2.2;
+            ctx.beginPath();
+
+            const step = 0.5;
+            const cols = Math.floor((AXIS_MAX - AXIS_MIN) / step);
+            const rows = cols;
+
+            const grid = [];
+            for (let i = 0; i <= cols; i++) {
+                grid[i] = [];
+                const x = AXIS_MIN + i * step;
+                for (let j = 0; j <= rows; j++) {
+                    const y = AXIS_MIN + j * step;
+                    try {
+                        const val = evalFn(x, y);
+                        grid[i][j] = (typeof val === 'number' && isFinite(val)) ? val : NaN;
+                    } catch (e) {
+                        grid[i][j] = NaN;
+                    }
+                }
+            }
+
+            for (let i = 0; i < cols; i++) {
+                for (let j = 0; j < rows; j++) {
+                    const v00 = grid[i][j];
+                    const v10 = grid[i + 1][j];
+                    const v01 = grid[i][j + 1];
+                    const v11 = grid[i + 1][j + 1];
+
+                    if (isNaN(v00) || isNaN(v10) || isNaN(v01) || isNaN(v11)) continue;
+                    if (Math.abs(v00 - v10) > 60 || Math.abs(v00 - v01) > 60) continue;
+
+                    const x0 = AXIS_MIN + i * step;
+                    const y0 = AXIS_MIN + j * step;
+                    const points = [];
+
+                    if (v00 * v10 <= 0 && v00 !== v10) {
+                        const t = Math.abs(v00) / (Math.abs(v00) + Math.abs(v10));
+                        points.push({ x: x0 + t * step, y: y0 });
+                    }
+                    if (v10 * v11 <= 0 && v10 !== v11) {
+                        const t = Math.abs(v10) / (Math.abs(v10) + Math.abs(v11));
+                        points.push({ x: x0 + step, y: y0 + t * step });
+                    }
+                    if (v01 * v11 <= 0 && v01 !== v11) {
+                        const t = Math.abs(v01) / (Math.abs(v01) + Math.abs(v11));
+                        points.push({ x: x0 + t * step, y: y0 + step });
+                    }
+                    if (v00 * v01 <= 0 && v00 !== v01) {
+                        const t = Math.abs(v00) / (Math.abs(v00) + Math.abs(v01));
+                        points.push({ x: x0, y: y0 + t * step });
+                    }
+
+                    if (points.length >= 2) {
+                        ctx.moveTo(toPixelX(points[0].x), toPixelY(points[0].y));
+                        ctx.lineTo(toPixelX(points[1].x), toPixelY(points[1].y));
+                    }
+                }
+            }
+            ctx.stroke();
+        }
+
+        function checkHit(evalFn, target) {
+            try {
+                const centerVal = Math.abs(evalFn(target.x, target.y));
+                if (centerVal < 0.05) return true;
+
+                const offsets = [-HIT_TOLERANCE, 0, HIT_TOLERANCE];
+                let hasPos = false, hasNeg = false;
+                for (let dx of offsets) {
+                    for (let dy of offsets) {
+                        const val = evalFn(target.x + dx, target.y + dy);
+                        if (typeof val === 'number' && isFinite(val)) {
+                            if (val >= 0) hasPos = true;
+                            if (val <= 0) hasNeg = true;
+                        }
+                    }
+                }
+                return hasPos && hasNeg;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function playRPS(playerChoice) {
+            const choices = ['keo', 'bua', 'bao'];
+            const names = { keo: 'Kéo ✌️', bua: 'Búa ✊', bao: 'Bao 🖐️' };
+            const botChoice = choices[Math.floor(Math.random() * 3)];
+            const resultEl = document.getElementById('rps-result');
+
+            if (playerChoice === botChoice) {
+                resultEl.textContent = 'Cùng ra ' + names[playerChoice] + '! Hòa nhau, chọn lại!';
+                return;
+            }
+
+            const playerWins =
+                (playerChoice === 'keo' && botChoice === 'bao') ||
+                (playerChoice === 'bua' && botChoice === 'keo') ||
+                (playerChoice === 'bao' && botChoice === 'bua');
+
+            resultEl.textContent = 'Bạn: ' + names[playerChoice] + ' - Bot: ' + names[botChoice] + '. ' + (playerWins ? 'BẠN ĐI TRƯỚC!' : 'BOT ĐI TRƯỚC!');
+
+            setTimeout(function() {
+                document.getElementById('rps-box').classList.add('hidden');
+                document.getElementById('battle-controls').classList.remove('hidden');
+                initGame(playerWins ? 'player' : 'bot');
+            }, 900);
+        }
+
+        function initGame(firstTurn) {
+            playerPos = {
+                x: Math.floor(Math.random() * 85) - 42,
+                y: Math.floor(Math.random() * 85) - 42
+            };
+            do {
+                botPos = {
+                    x: Math.floor(Math.random() * 85) - 42,
+                    y: Math.floor(Math.random() * 85) - 42
+                };
+            } while (Math.hypot(playerPos.x - botPos.x, playerPos.y - botPos.y) < 25);
+
+            document.getElementById('player-coords').textContent = '(' + playerPos.x + ', ' + playerPos.y + ')';
+            document.getElementById('bot-coords').textContent = '(' + botPos.x + ', ' + botPos.y + ')';
+
+            addLog('Bắt đầu! Bạn ở (' + playerPos.x + ', ' + playerPos.y + '), Bot ở (' + botPos.x + ', ' + botPos.y + ').', '#38bdf8');
+            switchTurn(firstTurn);
+        }
+
+        function switchTurn(turn) {
+            if (isGameOver) return;
+            clearInterval(timerInterval);
+
+            if (activeEquation && !activeEquation.isHit) {
+                activeEquation = null;
+            }
+
+            currentTurn = turn;
+            drawBoard();
+
+            const eqInput = document.getElementById('eq-input');
+            const fireBtn = document.getElementById('fire-btn');
+            const turnText = document.getElementById('turn-text');
+
+            if (turn === 'player') {
+                timeLeft = 300;
+                eqInput.disabled = false;
+                fireBtn.disabled = false;
+                eqInput.focus();
+                turnText.textContent = "LƯỢT CỦA BẠN (5 phút)";
+                turnText.style.backgroundColor = "#1d4ed8";
+            } else {
+                timeLeft = 30;
+                eqInput.disabled = true;
+                fireBtn.disabled = true;
+                turnText.textContent = "LƯỢT CỦA BOT AI (30 giây)...";
+                turnText.style.backgroundColor = "#b91c1c";
+                botThinkAndFire();
+            }
+
+            updateTimerDisplay();
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    if (currentTurn === 'player') {
+                        addLog("Bạn đã hết 5 phút! Mất lượt.", "#facc15");
+                        switchTurn('bot');
+                    } else {
+                        addLog("Bot hết 30 giây! Mất lượt.", "#facc15");
+                        switchTurn('player');
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const secs = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = mins + ':' + secs;
+        }
+
+        function playerFire() {
+            if (currentTurn !== 'player' || isGameOver) return;
+            const rawEq = document.getElementById('eq-input').value;
+
+            try {
+                const evalFn = compileMathExpression(rawEq);
+                const isHit = checkHit(evalFn, botPos);
+
+                activeEquation = {
+                    evalFn: evalFn,
+                    color: '#3b82f6',
+                    isHit: isHit
+                };
+                drawBoard();
+
+                if (isHit) {
+                    addLog('BẠN bắn: ' + rawEq + ' -> TRÚNG MỤC TIÊU! BẠN THẮNG!', '#4ade80');
+                    endGame(true);
+                } else {
+                    addLog('BẠN bắn: ' + rawEq + ' -> Trượt mục tiêu.', '#93c5fd');
+                    document.getElementById('eq-input').value = '';
+                    document.getElementById('eq-input').disabled = true;
+                    document.getElementById('fire-btn').disabled = true;
+                    setTimeout(function() {
+                        if (!isGameOver) switchTurn('bot');
+                    }, 1500);
+                }
+            } catch (err) {
+                alert("Lỗi cú pháp phương trình! Hãy kiểm tra lại (VD: y = 2x + 5).");
+            }
+        }
+
+        function botThinkAndFire() {
+            botTurnCount++;
+            const thinkTime = Math.floor(Math.random() * 3000) + 2000;
+
+            setTimeout(function() {
+                if (currentTurn !== 'bot' || isGameOver) return;
+
+                const tx = playerPos.x;
+                const ty = playerPos.y;
+
+                const accuracyChance = Math.min(0.35 + (botTurnCount - 1) * 0.3, 0.92);
+                const willHit = Math.random() < accuracyChance;
+
+                const errorOffset = willHit ? 0 : (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 5) + 2);
+                const aimY = ty + errorOffset;
+
+                const strategy = Math.floor(Math.random() * 5);
+                let botEq = "";
+
+                if (strategy === 0) {
+                    const a = [0.5, -0.5, 1, -1, 2, -2, 1.5, -1.5][Math.floor(Math.random() * 8)];
+                    const b = Number((aimY - a * tx).toFixed(2));
+                    botEq = 'y = ' + a + 'x ' + (b >= 0 ? '+ ' + b : '- ' + Math.abs(b));
+                } else if (strategy === 1) {
+                    const a = [0.05, -0.05, 0.1, -0.1, 0.02, -0.02][Math.floor(Math.random() * 6)];
+                    const c = Number((aimY - a * tx * tx).toFixed(2));
+                    botEq = 'y = ' + a + 'x^2 ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
+                } else if (strategy === 2) {
+                    const h = tx - 6;
+                    const k = aimY - 8;
+                    botEq = '(x - (' + h + '))^2 + (y - (' + k + '))^2 = 100';
+                } else if (strategy === 3) {
+                    const c = Number((aimY - 10 * Math.sin(tx / 5)).toFixed(2));
+                    botEq = 'y = 10*sin(x/5) ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
+                } else {
+                    const a = [1, -1, 0.5, -0.5][Math.floor(Math.random() * 4)];
+                    const c = Number((aimY - a * Math.abs(tx)).toFixed(2));
+                    botEq = 'y = ' + a + '*abs(x) ' + (c >= 0 ? '+ ' + c : '- ' + Math.abs(c));
+                }
+
+                const evalFn = compileMathExpression(botEq);
+                const isHit = checkHit(evalFn, playerPos);
+
+                activeEquation = {
+                    evalFn: evalFn,
+                    color: '#ef4444',
+                    isHit: isHit
+                };
+                drawBoard();
+
+                if (isHit) {
+                    addLog('BOT bắn: ' + botEq + ' -> TRÚNG BẠN! BOT THẮNG!', '#f87171');
+                    endGame(false);
+                } else {
+                    addLog('BOT bắn: ' + botEq + ' -> Sượt qua mục tiêu!', '#fca5a5');
+                    setTimeout(function() {
+                        if (!isGameOver) switchTurn('player');
+                    }, 2000);
+                }
+            }, thinkTime);
+        }
+
+        function addLog(msg, color) {
+            const logBox = document.getElementById('log-box');
+            const div = document.createElement('div');
+            div.className = 'log-item';
+            div.style.color = color;
+            div.textContent = msg;
+            logBox.prepend(div);
+        }
+
+        function endGame(playerWon) {
+            isGameOver = true;
+            clearInterval(timerInterval);
+            document.getElementById('eq-input').disabled = true;
+            document.getElementById('fire-btn').disabled = true;
+
+            const turnText = document.getElementById('turn-text');
+            turnText.textContent = playerWon ? "CHIẾN THẮNG! BẠN ĐÃ HẠ GỤC BOT!" : "THẤT BẠI! BOT ĐÃ BẮN TRÚNG BẠN!";
+            turnText.style.backgroundColor = playerWon ? "#15803d" : "#b91c1c";
+            document.getElementById('restart-btn').classList.remove('hidden');
+        }
+
+        // Gắn sự kiện click trực tiếp bằng JS
+        document.getElementById('btn-keo').addEventListener('click', function() { playRPS('keo'); });
+        document.getElementById('btn-bua').addEventListener('click', function() { playRPS('bua'); });
+        document.getElementById('btn-bao').addEventListener('click', function() { playRPS('bao'); });
+        document.getElementById('fire-btn').addEventListener('click', playerFire);
+        document.getElementById('restart-btn').addEventListener('click', function() { location.reload(); });
+        document.getElementById('eq-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') playerFire();
+        });
+
+        resizeCanvas();
+    </script>
+</body>
+</html>
